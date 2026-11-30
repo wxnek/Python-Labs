@@ -4,5 +4,5 @@ This repository contains completed lab assignments for the **Python Programming*
 
 ## Repository Structure
 
-* `1laba` – `11laba` — Source code for each laboratory work.
-* `*.docx` — Detailed lab reports including implementation descriptions and screenshots of the results.
+* `1laba` – `21laba` — Source code for each laboratory work.
+* `*.docx/pdf` — Detailed lab reports including implementation descriptions and screenshots of the results.
