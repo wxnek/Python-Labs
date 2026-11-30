@@ -1,0 +1,153 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      READERS_SERVICE_URL: http://readers-service:8001
+      BOOKS_SERVICE_URL: http://books-service:8002
+      LOANS_SERVICE_URL: http://loans-service:8003
+    depends_on:
+      readers-service:
+        condition: service_healthy
+      books-service:
+        condition: service_healthy
+      loans-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  readers-service:
+    build:
+      context: .
+      dockerfile: services/readers_service/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      READERS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-library}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@readers-db:5432/readers_db
+      AUTO_CREATE_TABLES: "true"
+      ENABLE_EVENTS: "true"
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-library_guest}:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}@rabbitmq:5672/
+    depends_on:
+      readers-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  books-service:
+    build:
+      context: .
+      dockerfile: services/books_service/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      BOOKS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-library}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@books-db:5432/books_db
+      AUTO_CREATE_TABLES: "true"
+    depends_on:
+      books-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  loans-service:
+    build:
+      context: .
+      dockerfile: services/loans_service/Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      LOANS_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-library}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@loans-db:5432/loans_db
+      READERS_SERVICE_URL: http://readers-service:8001
+      BOOKS_SERVICE_URL: http://books-service:8002
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-library_guest}:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}@rabbitmq:5672/
+      AUTO_CREATE_TABLES: "true"
+    depends_on:
+      loans-db:
+        condition: service_healthy
+      readers-service:
+        condition: service_healthy
+      books-service:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  readers-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-library}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: readers_db
+    volumes:
+      - readers_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d readers_db']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  books-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-library}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: books_db
+    volumes:
+      - books_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d books_db']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  loans-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-library}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: loans_db
+    volumes:
+      - loans_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d loans_db']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-library_guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  readers_data:
+  books_data:
+  loans_data:
