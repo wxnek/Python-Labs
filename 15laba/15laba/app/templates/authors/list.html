@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Авторы{% endblock %}{% block breadcrumb %}Авторы{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">АВТОРСКИЙ КАТАЛОГ</div><h1>Авторы</h1><p>Авторы и связанные с ними издания.</p></div><a class="button button-primary" href="{{ url_for('web.author_create_form') }}">＋ Добавить автора</a></div>
+<div class="author-grid">{% for author in authors %}<article class="author-card"><div class="author-avatar">{{ author.name[:1] }}</div><div class="author-card-info"><h3><a href="{{ url_for('web.author_detail', author_id=author.id) }}">{{ author.name }}</a></h3><p>{{ author.country or 'Страна не указана' }}{% if author.birth_year %} · {{ author.birth_year }} г. р.{% endif %}</p><span>{{ author.books|length }} изданий</span></div><a class="card-arrow" href="{{ url_for('web.author_detail', author_id=author.id) }}">↗</a></article>{% else %}<div class="empty-state"><h3>Авторов пока нет</h3><p>Добавьте автора, чтобы привязать его к книгам.</p><a class="button button-primary" href="{{ url_for('web.author_create_form') }}">Добавить автора</a></div>{% endfor %}</div>
+{% endblock %}

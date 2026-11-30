@@ -1,0 +1,16 @@
+{% extends 'main/base.html' %}
+{% block title %}Статистика · Книжный дом{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Библиотека в цифрах</p><h1>Статистика</h1><p class="muted">Показатели рассчитываются средствами Django ORM при каждом запросе.</p></div></div>
+<section class="stats-grid stats-grid-wide">
+  <article class="stat-card"><span class="stat-label">Книг в каталоге</span><strong>{{ total_books|default:0 }}</strong><span class="stat-foot">различных изданий</span></article>
+  <article class="stat-card"><span class="stat-label">Всего экземпляров</span><strong>{{ total_copies|default:0 }}</strong><span class="stat-foot">физический фонд</span></article>
+  <article class="stat-card"><span class="stat-label">Активные выдачи</span><strong>{{ active_loans|default:0 }}</strong><span class="stat-foot">книг на руках</span></article>
+  <article class="stat-card"><span class="stat-label">Просроченные</span><strong>{{ overdue_loans|default:0 }}</strong><span class="stat-foot">требуют возврата</span></article>
+  <article class="stat-card"><span class="stat-label">Читателей</span><strong>{{ readers_count }}</strong><span class="stat-foot">зарегистрировано</span></article>
+  <article class="stat-card"><span class="stat-label">Авторов</span><strong>{{ authors_count }}</strong><span class="stat-foot">в каталоге</span></article>
+  <article class="stat-card"><span class="stat-label">Всего выдач</span><strong>{{ total_loans|default:0 }}</strong><span class="stat-foot">за всё время</span></article>
+  <article class="stat-card"><span class="stat-label">Средний год издания</span><strong>{% if average_publication_year %}{{ average_publication_year|floatformat:0 }}{% else %}—{% endif %}</strong><span class="stat-foot">самое новое: {{ newest_publication_year|default:'—' }}</span></article>
+</section>
+<div class="two-column section-gap"><section class="panel"><h2>Популярные книги</h2><ol class="rank-list">{% for book in popular_books %}<li><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a><span>{{ book.loan_count }} выдач</span></li>{% empty %}<li>Пока нет данных.</li>{% endfor %}</ol></section><section class="panel"><h2>Авторы каталога</h2><ol class="rank-list">{% for author in popular_authors %}<li><a href="{% url 'author_detail' author.pk %}">{{ author.name }}</a><span>{{ author.books_count }} книг</span></li>{% empty %}<li>Пока нет данных.</li>{% endfor %}</ol></section></div>
+{% endblock %}

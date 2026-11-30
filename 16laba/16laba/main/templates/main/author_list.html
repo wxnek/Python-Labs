@@ -1,0 +1,8 @@
+{% extends 'main/base.html' %}
+{% block title %}Авторы · Книжный дом{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Люди за историями</p><h1>Авторы</h1><p class="muted">Знакомьтесь с писателями и находите их произведения.</p></div>{% if user.is_staff %}<a class="button" href="{% url 'author_create' %}">＋ Добавить автора</a>{% endif %}</div>
+<form method="get" class="compact-search"><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Поиск по имени или биографии"><button class="button button-outline" type="submit">Найти</button></form>
+<div class="author-grid">{% for author in authors %}<article class="author-card"><div class="author-avatar">{{ author.name|slice:':1'|upper }}</div><div><h2><a href="{% url 'author_detail' author.pk %}">{{ author.name }}</a></h2><p class="muted">{{ author.books_count }} книг в каталоге</p>{% if author.biography %}<p class="author-bio">{{ author.biography|truncatewords:22 }}</p>{% endif %}</div></article>{% empty %}<div class="empty-state">Авторы не найдены.</div>{% endfor %}</div>
+{% if is_paginated %}<nav class="pagination">{% if page_obj.has_previous %}<a href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}<span class="current-page">{{ page_obj.number }}</span>{% if page_obj.has_next %}<a href="?q={{ request.GET.q|urlencode }}&page={{ page_obj.next_page_number }}">Вперёд →</a>{% endif %}</nav>{% endif %}
+{% endblock %}

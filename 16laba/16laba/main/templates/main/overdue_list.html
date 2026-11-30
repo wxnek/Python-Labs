@@ -1,0 +1,6 @@
+{% extends 'main/base.html' %}
+{% block title %}Просроченные книги · Книжный дом{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Контроль сроков</p><h1>Просроченные книги</h1><p class="muted">На {{ today|date:'d.m.Y' }} срок возврата истёк у следующих выдач.</p></div><a class="button button-outline" href="{% url 'loan_list' %}">Все выдачи</a></div>
+<div class="table-wrap"><table><thead><tr><th>Книга</th>{% if user.is_staff %}<th>Читатель</th>{% endif %}<th>Дата выдачи</th><th>Срок возврата</th><th>Просрочка</th><th></th></tr></thead><tbody>{% for loan in loans %}<tr><td><a href="{% url 'book_detail' loan.book.pk %}"><strong>{{ loan.book.title }}</strong></a></td>{% if user.is_staff %}<td>{{ loan.reader.full_name }}</td>{% endif %}<td>{{ loan.issued_at|date:'d.m.Y' }}</td><td>{{ loan.due_date|date:'d.m.Y' }}</td><td><span class="status-pill status-overdue">{{ loan.due_date|timesince:today }} назад</span></td><td><form method="post" action="{% url 'return_loan' loan.pk %}" class="inline-form">{% csrf_token %}<button class="table-action" type="submit">Принять</button></form></td></tr>{% empty %}<tr><td colspan="6" class="table-empty">Просроченных выдач нет. Отлично!</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

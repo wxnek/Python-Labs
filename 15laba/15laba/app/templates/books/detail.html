@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('web.book_list') }}">Каталог книг</a> <span>/</span> {{ book.title }}{% endblock %}
+{% block content %}
+<div class="detail-back"><a href="{{ url_for('web.book_list') }}">← Вернуться в каталог</a></div>
+<div class="detail-layout">
+  <section class="detail-cover cover-{{ book.id % 5 }}"><span class="cover-mark">КФ</span><span class="cover-title">{{ book.title }}</span><span class="cover-bottom">{{ book.publication_year or 'БЕЗ ДАТЫ' }} · {{ book.genre|upper }}</span></section>
+  <section class="detail-main"><div class="eyebrow">КАРТОЧКА ИЗДАНИЯ · №{{ '%04d'|format(book.id) }}</div><h1>{{ book.title }}</h1><p class="detail-author">{% for author in book.authors %}<a href="{{ url_for('web.author_detail', author_id=author.id) }}">{{ author.name }}</a>{% if not loop.last %}, {% endif %}{% else %}Автор не указан{% endfor %}</p>
+    <div class="detail-tags"><span class="genre-tag">{{ book.genre }}</span>{% if book.available_copies %}<span class="pill pill-green">Доступно для выдачи</span>{% else %}<span class="pill pill-danger">Нет свободных копий</span>{% endif %}</div>
+    <div class="detail-facts"><div><small>ISBN</small><strong>{{ book.isbn }}</strong></div><div><small>Издательство</small><strong>{{ book.publisher or 'Не указано' }}</strong></div><div><small>Год издания</small><strong>{{ book.publication_year or '—' }}</strong></div><div><small>Экземпляры</small><strong>{{ book.available_copies }} <span>/ {{ book.total_copies }} доступно</span></strong></div></div>
+    <div class="detail-actions"><a class="button button-primary" href="{{ url_for('web.loan_create_form') }}">Оформить выдачу →</a><a class="button button-quiet" href="{{ url_for('web.book_edit_form', book_id=book.id) }}">Редактировать</a><form method="post" action="{{ url_for('web.book_delete', book_id=book.id) }}" data-confirm="Удалить книгу из каталога? История выдач защищена от удаления."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger-quiet" type="submit">Удалить</button></form></div>
+  </section>
+</div>
+<section class="panel related-panel"><div class="panel-heading"><div><div class="eyebrow">ИСТОРИЯ ДВИЖЕНИЯ</div><h2>Выдачи этой книги</h2></div><span class="count-label">{{ book.loans|length }} записей</span></div>
+{% if book.loans %}<div class="table-wrap"><table><thead><tr><th>Читатель</th><th>Дата выдачи</th><th>Срок возврата</th><th>Статус</th></tr></thead><tbody>{% for loan in book.loans|sort(attribute='issued_at', reverse=true) %}<tr><td><a class="table-link" href="{{ url_for('web.reader_detail', reader_id=loan.reader.id) }}">{{ loan.reader.full_name }}</a></td><td>{{ loan.issued_at.strftime('%d.%m.%Y') }}</td><td>{{ loan.due_date.strftime('%d.%m.%Y') }}</td><td>{% if loan.returned_at %}<span class="pill pill-muted">Возвращена {{ loan.returned_at.strftime('%d.%m.%Y') }}</span>{% elif loan.is_overdue %}<span class="pill pill-danger">Просрочена</span>{% else %}<span class="pill pill-green">На руках</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline">По этой книге ещё не оформляли выдачу.</div>{% endif %}
+</section>
+{% endblock %}

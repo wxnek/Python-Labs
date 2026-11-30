@@ -1,0 +1,5 @@
+{% extends 'main/base.html' %}
+{% block title %}Удаление книги · Книжный дом{% endblock %}
+{% block content %}
+<div class="narrow-page"><div class="confirm-card"><p class="eyebrow">Подтверждение действия</p><h1>Удалить книгу?</h1><p>Вы собираетесь удалить книгу <strong>«{{ book.title }}»</strong>.</p><p class="muted">Если по книге есть история выдач, она будет сохранена, а книга скроется из публичного каталога.</p><form method="post">{% csrf_token %}<button class="button button-danger" type="submit">Подтвердить</button><a class="button button-ghost" href="{% url 'book_detail' book.pk %}">Отмена</a></form></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'main/base.html' %}
+{% block title %}Удаление автора · Книжный дом{% endblock %}
+{% block content %}
+<div class="narrow-page"><div class="confirm-card"><p class="eyebrow">Подтверждение действия</p><h1>Удалить автора?</h1><p>Удалить автора <strong>{{ object.name }}</strong>?</p><p class="muted">Связь автора с книгами будет удалена, сами книги останутся в каталоге.</p><form method="post">{% csrf_token %}<button class="button button-danger" type="submit">Удалить автора</button><a class="button button-ghost" href="{% url 'author_detail' object.pk %}">Отмена</a></form></div></div>
+{% endblock %}

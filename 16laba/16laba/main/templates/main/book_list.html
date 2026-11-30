@@ -1,0 +1,33 @@
+{% extends 'main/base.html' %}
+{% block title %}Каталог книг · Книжный дом{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Коллекция библиотеки</p><h1>Каталог книг</h1><p class="muted">Найдите нужную книгу по названию, автору, ISBN или издательству.</p></div>{% if user.is_staff %}<a class="button" href="{% url 'book_create' %}">＋ Добавить книгу</a>{% endif %}</div>
+<form method="get" class="filter-panel">
+  <div class="search-row"><label class="sr-only" for="search-q">Поиск книг</label><input id="search-q" type="search" name="q" value="{{ query }}" placeholder="Название, автор, ISBN или издательство"><button class="button" type="submit">Найти</button></div>
+  <div class="filter-row">
+    <label>Жанр<select name="genre"><option value="">Все жанры</option>{% for value,label in genres %}<option value="{{ value }}" {% if selected_genre == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Наличие<select name="availability"><option value="">Любое</option><option value="available" {% if availability == 'available' %}selected{% endif %}>Есть в наличии</option><option value="unavailable" {% if availability == 'unavailable' %}selected{% endif %}>Нет свободных</option></select></label>
+    <label>Год от<input type="number" name="year_from" value="{{ year_from }}" min="1450" max="2100" placeholder="Например, 2000"></label>
+    <label>Сортировка<select name="sort"><option value="title" {% if sort == 'title' %}selected{% endif %}>По названию А–Я</option><option value="-title" {% if sort == '-title' %}selected{% endif %}>По названию Я–А</option><option value="year" {% if sort == 'year' %}selected{% endif %}>Сначала старые издания</option><option value="-year" {% if sort == '-year' %}selected{% endif %}>Сначала новые издания</option><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Недавно добавленные</option></select></label>
+    <button class="button button-outline" type="submit">Применить</button>
+    <a class="clear-link" href="{% url 'book_list' %}">Сбросить</a>
+  </div>
+</form>
+<div class="results-meta"><span>Найдено: <strong>{{ page_obj.paginator.count }}</strong></span><span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></div>
+<div class="catalog-list">
+  {% for book in books %}
+    <article class="catalog-item">
+      <div class="catalog-cover"><span>{{ book.title|slice:':1'|upper }}</span></div>
+      <div class="catalog-info"><span class="genre-label">{{ book.get_genre_display }} · {{ book.year }}</span><h2><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h2><p class="muted">{% for author in book.authors.all %}<a href="{% url 'author_detail' author.pk %}">{{ author.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}Автор не указан{% endfor %}</p><p class="small-muted">{{ book.publisher|default:'Издательство не указано' }} · ISBN {{ book.isbn }}</p></div>
+      <div class="catalog-stock"><strong>{{ book.available_copies }}</strong><span>из {{ book.copies_total }} доступно</span>{% if book.available_copies > 0 %}<span class="availability available">В наличии</span>{% else %}<span class="availability unavailable">Нет экземпляров</span>{% endif %}</div>
+    </article>
+  {% empty %}<div class="empty-state"><h3>Ничего не найдено</h3><p>Попробуйте изменить поисковый запрос или фильтры.</p><a class="text-link" href="{% url 'book_list' %}">Показать весь каталог</a></div>{% endfor %}
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Страницы каталога">
+  {% if page_obj.has_previous %}<a href="?q={{ query|urlencode }}&genre={{ selected_genre|urlencode }}&availability={{ availability }}&year_from={{ year_from }}&sort={{ sort }}&page={{ page_obj.previous_page_number }}">← Назад</a>{% endif %}
+  {% for number in page_obj.paginator.page_range %}{% if number == page_obj.number %}<span class="current-page">{{ number }}</span>{% elif number >= page_obj.number|add:'-2' and number <= page_obj.number|add:'2' %}<a href="?q={{ query|urlencode }}&genre={{ selected_genre|urlencode }}&availability={{ availability }}&year_from={{ year_from }}&sort={{ sort }}&page={{ number }}">{{ number }}</a>{% endif %}{% endfor %}
+  {% if page_obj.has_next %}<a href="?q={{ query|urlencode }}&genre={{ selected_genre|urlencode }}&availability={{ availability }}&year_from={{ year_from }}&sort={{ sort }}&page={{ page_obj.next_page_number }}">Вперёд →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

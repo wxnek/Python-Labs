@@ -1,0 +1,7 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ author.name }} · Книжный дом{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'author_list' %}">Авторы</a><span>/</span><span>{{ author.name }}</span></div>
+<section class="author-profile"><div class="author-avatar author-avatar-large">{{ author.name|slice:':1'|upper }}</div><div><p class="eyebrow">Автор</p><h1>{{ author.name }}</h1>{% if author.birth_year %}<p class="muted">Год рождения: {{ author.birth_year }}</p>{% endif %}{% if author.biography %}<p>{{ author.biography|linebreaksbr }}</p>{% else %}<p class="muted">Биография пока не добавлена.</p>{% endif %}{% if user.is_staff %}<div class="admin-actions"><a class="button button-outline" href="{% url 'author_update' author.pk %}">Редактировать</a><a class="text-link danger-link" href="{% url 'author_delete' author.pk %}">Удалить</a></div>{% endif %}</div></section>
+<section class="subsection"><h2>Книги автора</h2><div class="book-grid">{% for book in author.books.all %}<article class="book-card"><div class="book-cover"><span>{{ book.title|slice:':1'|upper }}</span></div><div class="book-card-body"><span class="genre-label">{{ book.year }}</span><h3><a href="{% url 'book_detail' book.pk %}">{{ book.title }}</a></h3><span class="small-muted">{{ book.available_copies }} из {{ book.copies_total }} доступно</span></div></article>{% empty %}<div class="empty-state">В каталоге пока нет книг этого автора.</div>{% endfor %}</div></section>
+{% endblock %}

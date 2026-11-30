@@ -1,0 +1,6 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ page_title }} · Книжный дом{% endblock %}
+{% block content %}
+<div class="narrow-page"><div class="page-heading"><div><p class="eyebrow">Управление каталогом</p><h1>{{ page_title }}</h1><p class="muted">Заполните карточку книги. Поля со звёздочкой обязательны.</p></div></div>
+<form method="post" class="form-card">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field-row"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required"> *</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<div class="form-actions"><button class="button" type="submit">Сохранить</button><a class="button button-ghost" href="{% if book %}{% url 'book_detail' book.pk %}{% else %}{% url 'book_list' %}{% endif %}">Отмена</a></div></form></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'main/base.html' %}
+{% block title %}Регистрация · Книжный дом{% endblock %}
+{% block content %}
+<div class="auth-page"><div class="auth-card auth-card-wide"><p class="eyebrow">Присоединяйтесь к читателям</p><h1>Создать аккаунт</h1><p class="muted">После регистрации автоматически создаётся читательский билет.</p><form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field-row"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<button class="button button-full" type="submit">Зарегистрироваться</button></form><p class="auth-foot">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p></div></div>
+{% endblock %}

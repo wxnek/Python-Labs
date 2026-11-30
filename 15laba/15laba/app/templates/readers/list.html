@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Читатели{% endblock %}{% block breadcrumb %}Читатели{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">ЧИТАТЕЛЬСКИЙ ФОНД</div><h1>Читатели</h1><p>Зарегистрированные читатели и история их обращений.</p></div><a class="button button-primary" href="{{ url_for('web.reader_create_form') }}">＋ Новый читатель</a></div>
+<section class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Читатель</th><th>Электронная почта</th><th>Телефон</th><th>Выдач</th><th></th></tr></thead><tbody>{% for reader in readers %}<tr><td><a class="person-cell" href="{{ url_for('web.reader_detail', reader_id=reader.id) }}"><span class="mini-avatar">{{ reader.full_name[:1] }}</span><strong>{{ reader.full_name }}</strong></a></td><td>{{ reader.email }}</td><td>{{ reader.phone or '—' }}</td><td><span class="count-label">{{ reader.loans|length }}</span></td><td><a class="row-action" href="{{ url_for('web.reader_detail', reader_id=reader.id) }}">Открыть →</a></td></tr>{% else %}<tr><td colspan="5" class="table-empty">Читателей пока нет.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

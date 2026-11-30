@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lab15-library-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: library_db
+      POSTGRES_USER: library_user
+      POSTGRES_PASSWORD: library_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - library_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U library_user -d library_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: lab15-library-web
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://library_user:library_pass@db:5432/library_db
+      SECRET_KEY: local-demo-change-this-secret
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "flask --app run.py init-db &&
+             flask --app run.py seed-demo &&
+             gunicorn --bind 0.0.0.0:5000 --workers 2 --access-logfile - run:app"
+
+volumes:
+  library_postgres_data:

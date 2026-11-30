@@ -1,0 +1,7 @@
+{% extends 'main/base.html' %}
+{% block title %}Читатели · Книжный дом{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Администрирование</p><h1>Читатели</h1><p class="muted">Зарегистрированные пользователи и читательские билеты.</p></div><a class="button button-outline" href="{% url 'admin:main_reader_add' %}">＋ Добавить через Admin</a></div>
+<form method="get" class="compact-search"><input name="q" value="{{ query }}" placeholder="ФИО, номер билета или e-mail"><button class="button button-outline" type="submit">Найти</button></form>
+<div class="table-wrap"><table><thead><tr><th>Читатель</th><th>Номер билета</th><th>Контакты</th><th>Аккаунт</th><th>Выдач</th></tr></thead><tbody>{% for reader in readers %}<tr><td><strong>{{ reader.full_name }}</strong></td><td>{{ reader.card_number }}</td><td>{{ reader.email|default:'—' }}<br><span class="small-muted">{{ reader.phone }}</span></td><td>{{ reader.user.username|default:'Без аккаунта' }}</td><td>{{ reader.loans_count }}</td></tr>{% empty %}<tr><td colspan="5">Читатели не найдены.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

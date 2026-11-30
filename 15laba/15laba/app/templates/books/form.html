@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% set editing = book is not none %}
+{% block title %}{{ 'Редактирование книги' if editing else 'Новая книга' }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('web.book_list') }}">Каталог книг</a> <span>/</span> {{ 'Редактирование' if editing else 'Добавление' }}{% endblock %}
+{% block content %}
+<div class="form-page-head"><div class="eyebrow">КАТАЛОГ КНИГ</div><h1>{{ 'Редактирование издания' if editing else 'Новое издание' }}</h1><p>Заполните основные сведения о книге. Поля со звёздочкой обязательны.</p></div>
+<form class="panel entity-form" method="post" action="{{ url_for('web.book_edit', book_id=book.id) if editing else url_for('web.book_create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <label class="form-field field-wide"><span>Название книги <b>*</b></span><input required maxlength="240" name="title" value="{{ book.title if editing else request.form.get('title','') }}" placeholder="Например, Мастер и Маргарита"></label>
+    <label class="form-field"><span>ISBN <b>*</b></span><input required maxlength="17" name="isbn" value="{{ book.isbn if editing else request.form.get('isbn','') }}" placeholder="9785171183004"></label>
+    <label class="form-field"><span>Жанр <b>*</b></span><input required maxlength="100" name="genre" value="{{ book.genre if editing else request.form.get('genre','') }}" placeholder="Роман, фантастика..."></label>
+    <label class="form-field"><span>Издательство</span><input maxlength="160" name="publisher" value="{{ book.publisher if editing else request.form.get('publisher','') }}" placeholder="Название издательства"></label>
+    <label class="form-field"><span>Год издания</span><input type="number" min="1000" max="2100" name="publication_year" value="{{ book.publication_year if editing and book.publication_year else request.form.get('publication_year','') }}" placeholder="2024"></label>
+    <label class="form-field"><span>Всего экземпляров</span><input type="number" min="0" max="100000" name="total_copies" value="{{ book.total_copies if editing else request.form.get('total_copies','1') }}"></label>
+    <div class="form-field field-wide"><span>Авторы</span><div class="author-picker">{% for author in authors %}<label class="author-choice"><input type="checkbox" name="author_ids" value="{{ author.id }}" {% if (author.id|string) in selected_authors %}checked{% endif %}><span>{{ author.name }}</span></label>{% else %}<p class="muted-hint">Сначала добавьте авторов в соответствующем разделе.</p>{% endfor %}</div></div>
+  </div>
+  <div class="form-footer"><a class="button button-quiet" href="{{ url_for('web.book_list') }}">Отмена</a><button class="button button-primary" type="submit">{{ 'Сохранить изменения' if editing else 'Добавить книгу' }} <span>→</span></button></div>
+</form>
+{% endblock %}

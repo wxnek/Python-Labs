@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Каталог книг{% endblock %}
+{% block breadcrumb %}Каталог книг{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">КНИЖНЫЙ ФОНД</div><h1>Каталог книг</h1><p>Все издания библиотеки, авторы и доступные экземпляры.</p></div><a class="button button-primary" href="{{ url_for('web.book_create_form') }}"><span>＋</span> Добавить книгу</a></div>
+<section class="panel filter-panel">
+  <form method="get" action="{{ url_for('web.book_list') }}" class="filter-form">
+    <label class="search-field"><span>⌕</span><input name="search" value="{{ filters.search or '' }}" placeholder="Название, ISBN, издательство или автор..."></label>
+    <label class="select-field"><span>Жанр</span><select name="genre"><option value="">Все жанры</option>{% for genre in genres %}<option value="{{ genre }}" {% if filters.genre == genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}</select></label>
+    <label class="select-field"><span>Автор</span><select name="author_id"><option value="">Все авторы</option>{% for author in authors %}<option value="{{ author.id }}" {% if filters.author_id == author.id %}selected{% endif %}>{{ author.name }}</option>{% endfor %}</select></label>
+    <label class="select-field"><span>Сортировка</span><select name="sort"><option value="title" {% if filters.sort == 'title' %}selected{% endif %}>По названию А—Я</option><option value="title_desc" {% if filters.sort == 'title_desc' %}selected{% endif %}>По названию Я—А</option><option value="year" {% if filters.sort == 'year' %}selected{% endif %}>Сначала новые</option><option value="year_asc" {% if filters.sort == 'year_asc' %}selected{% endif %}>Сначала старые</option></select></label>
+    <label class="check-field"><input type="checkbox" name="available_only" value="1" {% if filters.available_only %}checked{% endif %}><span>Только в наличии</span></label>
+    <div class="filter-actions"><button class="button button-primary" type="submit">Применить</button><a class="button button-quiet" href="{{ url_for('web.book_list') }}">Сбросить</a></div>
+  </form>
+</section>
+<div class="list-toolbar"><span><strong>{{ total }}</strong> {% if total in [1,21,31,41,51,61,71,81,91] %}издание{% elif total % 10 in [2,3,4] and total % 100 not in [12,13,14] %}издания{% else %}изданий{% endif %} в каталоге</span><span>Страница {{ filters.page }} из {{ pages }}</span></div>
+{% if books %}
+<div class="book-grid">
+  {% for book in books %}
+  <article class="book-card">
+    <div class="book-cover cover-{{ loop.index0 % 5 }}"><span class="cover-mark">КФ</span><span class="cover-title">{{ book.title }}</span><span class="cover-bottom">{{ book.publication_year or 'БЕЗ ДАТЫ' }} · {{ book.genre|upper }}</span></div>
+    <div class="book-card-body"><div class="book-card-top"><span class="genre-tag">{{ book.genre }}</span>{% if book.available_copies > 0 %}<span class="availability-dot"><i></i> В наличии{% else %}<span class="availability-dot unavailable"><i></i> Нет копий{% endif %}</span></div><h3><a href="{{ url_for('web.book_detail', book_id=book.id) }}">{{ book.title }}</a></h3><p class="book-authors">{% if book.authors %}{% for author in book.authors %}<a href="{{ url_for('web.author_detail', author_id=author.id) }}">{{ author.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Автор не указан{% endif %}</p><div class="book-card-meta"><span>ISBN {{ book.isbn }}</span><strong>{{ book.available_copies }} / {{ book.total_copies }} <small>экз.</small></strong></div></div>
+    <a class="card-arrow" href="{{ url_for('web.book_detail', book_id=book.id) }}" aria-label="Открыть книгу">↗</a>
+  </article>
+  {% endfor %}
+</div>
+{% if pages > 1 %}<nav class="pagination">{% if filters.page > 1 %}<a href="{{ url_for('web.book_list', **dict(request.args, page=filters.page-1)) }}">← Назад</a>{% endif %}<span>{{ filters.page }} / {{ pages }}</span>{% if filters.page < pages %}<a href="{{ url_for('web.book_list', **dict(request.args, page=filters.page+1)) }}">Далее →</a>{% endif %}</nav>{% endif %}
+{% else %}
+<div class="empty-state"><div class="empty-icon">▤</div><h3>Книги не найдены</h3><p>Измените параметры поиска или добавьте новое издание в каталог.</p><a class="button button-primary" href="{{ url_for('web.book_create_form') }}">Добавить первую книгу</a></div>
+{% endif %}
+{% endblock %}

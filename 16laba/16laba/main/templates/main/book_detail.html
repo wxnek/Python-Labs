@@ -1,0 +1,20 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ book.title }} · Книжный дом{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'book_list' %}">Каталог</a><span>/</span><span>{{ book.title }}</span></div>
+<section class="detail-layout">
+  <div class="detail-cover"><span>{{ book.title|slice:':1'|upper }}</span><small>КНИЖНЫЙ ДОМ</small></div>
+  <div class="detail-content">
+    <span class="genre-label">{{ book.get_genre_display }} · {{ book.year }}</span>
+    <h1>{{ book.title }}</h1>
+    <p class="detail-authors">{% for author in book.authors.all %}<a href="{% url 'author_detail' author.pk %}">{{ author.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <div class="detail-facts"><div><span>Издательство</span><strong>{{ book.publisher|default:'Не указано' }}</strong></div><div><span>ISBN</span><strong>{{ book.isbn }}</strong></div><div><span>Экземпляры</span><strong>{{ book.available_copies }} из {{ book.copies_total }} доступны</strong></div></div>
+    <div class="detail-description"><h2>О книге</h2><p>{{ book.description|default:'Описание этой книги пока не добавлено.'|linebreaksbr }}</p></div>
+    {% if book.available_copies > 0 %}
+      {% if user.is_authenticated %}<form method="post" action="{% url 'issue_book' book.pk %}">{% csrf_token %}<button class="button" type="submit">Взять книгу</button></form>{% else %}<a class="button" href="{% url 'login' %}?next={{ request.path|urlencode }}">Войдите, чтобы взять книгу</a>{% endif %}
+    {% else %}<p class="availability unavailable availability-large">Все экземпляры сейчас выданы</p>{% endif %}
+    {% if user.is_staff %}<div class="admin-actions"><a class="button button-outline" href="{% url 'book_update' book.pk %}">Редактировать</a><a class="text-link danger-link" href="{% url 'book_delete' book.pk %}">Удалить / скрыть</a></div>{% endif %}
+  </div>
+</section>
+{% if recent_loans %}<section class="subsection"><h2>Последние выдачи</h2><div class="table-wrap"><table><thead><tr><th>Читатель</th><th>Дата выдачи</th><th>Вернуть до</th><th>Статус</th></tr></thead><tbody>{% for loan in recent_loans %}<tr><td>{{ loan.reader.full_name }}</td><td>{{ loan.issued_at|date:'d.m.Y' }}</td><td>{{ loan.due_date|date:'d.m.Y' }}</td><td>{{ loan.status }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}
